@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="הבית שלי">
+    <meta name="theme-color" content="#0f172a">
+    <title>הבית שלי - כספים ומטבח חכם</title>
+    <!-- Embedded SVG App Icon for iOS Home Screen -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='36' y='52' width='108' height='76' rx='18' fill='%2310b981'/%3E%3Ccircle cx='118' cy='90' r='11' fill='%230f172a'/%3E%3Cpath d='M56 76h40M56 104h28' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='36' y='52' width='108' height='76' rx='18' fill='%2310b981'/%3E%3Ccircle cx='118' cy='90' r='11' fill='%230f172a'/%3E%3Cpath d='M56 76h40M56 104h28' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+        }
+        /* Hide scrollbars on horizontal chips */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Safe bottom nav padding */
+        .pb-nav {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+        }
+        .bottom-nav-safe {
+            padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex justify-center bg-slate-200/70">
+
+    <!-- Mobile App Shell Container -->
+    <div class="w-full max-w-md bg-slate-50 min-h-screen relative shadow-2xl flex flex-col overflow-x-hidden">
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-xs pointer-events-none"></div>
+
+        <!-- Sticky Top Header -->
+        <header class="bg-slate-900 text-white sticky top-0 z-30 px-4 py-3.5 flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight" id="header-title">הבית שלי</h1>
+                    <p class="text-[11px] text-slate-400" id="header-subtitle">מבט מהיר על היום-יום</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openScanModal()" title="סריקת קבלה" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 transition-colors">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                </button>
+                <button onclick="switchTab('settings')" title="הגדרות וגיבוי" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 px-4 pt-4 pb-nav space-y-5 overflow-y-auto">
+
+            <!-- ================= TAB 1: HOME (בית) ================= -->
+            <section id="tab-home" class="tab-content fade-in space-y-5">
+
+                <!-- Main Remaining Budget Hero Card -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+                    <div class="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-emerald-500/10 blur-xl"></div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-medium text-slate-300">יתרה זמינה עד סוף החודש</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300" id="home-month-label">דצמבר</span>
+                    </div>
+                    <div class="text-4xl font-extrabold tracking-tight my-1" id="home-remaining-budget">₪0</div>
+
+                    <div class="mt-3 rounded-xl bg-white/10 px-3 py-2 flex justify-between items-center gap-2">
+                        <span class="text-xs text-slate-200">תקציב יומי להמשך החודש</span>
+                        <strong id="home-daily-budget" class="text-lg text-emerald-300">₪0</strong>
+                    </div>
+                    <!-- Overall progress bar -->
+                    <div class="mt-3 mb-4">
+                        <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+                            <span>ניצול תקציב כולל</span>
+                            <span id="home-budget-pct">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                            <div id="home-budget-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400">הכנסות</div>
+                                <div class="text-sm font-bold" id="home-total-income">₪0</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-slate-400">הוצאות</div>
+                                <div class="text-sm font-bold" id="home-total-expenses">₪0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Pills (Receipt Scan & Apple Pay Guide) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="openScanModal()" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-[0.98] transition-all text-right">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="scan-line" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-slate-900">סריקת קבלה</div>
+                            <div class="text-[10px] text-slate-500 truncate">AI / OCR מהיר</div>
+                        </div>
+                    </button>
+                    <button onclick="openApplePayModal()" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-[0.98] transition-all text-right">
+                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="smartphone-nfc" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-slate-900">Apple Pay</div>
+                            <div class="text-[10px] text-slate-500 truncate">קיצור דרך אוטומטי</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Alerts & Reminders Section -->
+                <div class="space-y-3">
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2 px-1">
+                        <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+                        <span>התראות ותזכורות</span>
+                    </h2>
+
+                    <!-- Expiring Kitchen Items Alert -->
+                    <div id="home-expiring-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <!-- Upcoming Recurring / Installments Alert -->
+                    <div id="home-recurring-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Activity Preview -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-900">תנועות אחרונות</h3>
+                        <button onclick="switchTab('finance')" class="text-xs font-semibold text-emerald-600 hover:underline">לכל הכספים</button>
+                    </div>
+                    <div id="home-recent-txs" class="divide-y divide-slate-100">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: FINANCE (כספים) ================= -->
+            <section id="tab-finance" class="tab-content hidden fade-in space-y-5">
+
+                <!-- Month Filter & Header -->
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-slate-900">תקציבים וכספים</h2>
+                    <input type="month" id="finance-month-filter" onchange="renderFinance()" class="bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
+                </div>
+
+                <!-- Per-Category Budgets -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+                            <span>תקציב לפי קטגוריה</span>
+                        </h3>
+                        <button onclick="switchTab('settings')" class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">ערוך תקציבים</button>
+                    </div>
+                    <div id="category-budgets-list" class="space-y-3.5">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Recurring Expenses & Installments -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="repeat" class="w-4 h-4 text-indigo-600"></i>
+                            <span>הוצאות קבועות ותשלומים</span>
+                        </h3>
+                        <button onclick="openRecurringModal()" class="text-xs font-bold text-white bg-slate-900 px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition-transform">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>הוסף</span>
+                        </button>
+                    </div>
+                    <div id="recurring-list" class="space-y-2.5">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Full Transaction History -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-slate-900">היסטוריית תנועות</h3>
+                        <select id="finance-cat-filter" onchange="renderFinance()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="הכל">כל הקטגוריות</option>
+                            <option value="סופר ומזון">סופר ומזון</option>
+                            <option value="רכב ודלק">רכב ודלק</option>
+                            <option value="חשבונות ושכירות">חשבונות ושכירות</option>
+                            <option value="בילויים ואוכל בחוץ">בילויים ואוכל בחוץ</option>
+                            <option value="לימודים">לימודים</option>
+                            <option value="שונות">שונות</option>
+                            <option value="הכנסה">הכנסה</option>
+                        </select>
+                    </div>
+                    <div id="finance-tx-list" class="divide-y divide-slate-100">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: KITCHEN (מטבח) ================= -->
+            <section id="tab-kitchen" class="tab-content hidden fade-in space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">מלאי מטבח</h2>
+                        <p class="text-[11px] text-slate-500">לחץ על הסטטוס כדי לעדכן (יש / נמוך / נגמר)</p>
+                    </div>
+                    <button onclick="openKitchenModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>מוצר חדש</span>
+                    </button>
+                </div>
+
+                <!-- Search & Area Chips -->
+                <div class="space-y-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="kitchen-search" oninput="renderKitchen()" placeholder="חפש מוצר במטבח..." class="w-full bg-white border border-slate-200 rounded-xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="kitchen-chips">
+                        <button onclick="setKitchenFilter('הכל')" data-cat="הכל" class="k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white">הכל</button>
+                        <button onclick="setKitchenFilter('מקרר')" data-cat="מקרר" class="k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600">מקרר</button>
+                        <button onclick="setKitchenFilter('מקפיא')" data-cat="מקפיא" class="k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600">מקפיא</button>
+                        <button onclick="setKitchenFilter('מזווה')" data-cat="מזווה" class="k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600">מזווה</button>
+                        <button onclick="setKitchenFilter('ירקות ופירות')" data-cat="ירקות ופירות" class="k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600">ירקות ופירות</button>
+                    </div>
+                    <!-- Auto-sort indicator -->
+                    <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 bg-slate-100/80 border border-slate-200/70 rounded-xl px-3 py-1.5">
+                        <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                        <span>מיון אוטומטי: <strong class="text-slate-700">תאריך תפוגה קרוב ← מלאי נמוך</strong></span>
+                    </div>
+                </div>
+
+                <!-- Kitchen Items List -->
+                <div id="kitchen-list" class="space-y-2.5">
+                    <!-- Filled by JS -->
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: SHOPPING (קניות) ================= -->
+            <section id="tab-shopping" class="tab-content hidden fade-in space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">רשימת קניות</h2>
+                        <p class="text-[11px] text-slate-500">מסונכרנת אוטומטית עם המטבח</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm text-center">
+                        <div class="text-[10px] text-slate-400">סה״כ משוער</div>
+                        <div class="text-base font-extrabold text-emerald-600" id="shopping-est-total">₪0</div>
+                    </div>
+                </div>
+
+                <!-- Add One-off Item -->
+                <form onsubmit="addOneOffItem(event)" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex gap-2">
+                    <input type="text" id="oneoff-name" required placeholder="פריט חד פעמי..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="number" id="oneoff-price" step="0.5" min="0" placeholder="₪" class="w-16 bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="submit" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-transform">הוסף</button>
+                </form>
+
+                <!-- Shopping Items Container -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex justify-between items-center text-xs font-semibold text-slate-600">
+                        <span>פריטים לקנייה (<span id="shopping-count">0</span>)</span>
+                        <span id="shopping-checked-count" class="text-emerald-600">0 נאספו</span>
+                    </div>
+                    <div id="shopping-list" class="divide-y divide-slate-100">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Prominent Finish Shopping CTA -->
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="openFinishShoppingWithScan()" id="btn-finish-shopping-scan" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                        <span>📸 סרוק קבלה לסיום קניות</span>
+                    </button>
+                    <button onclick="openFinishShoppingModal()" id="btn-finish-shopping" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 py-3 rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                        <span>סיום קניות והזנת סכום ידנית</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= TAB 5: SETTINGS (הגדרות, ענן וגיבוי) ================= -->
+            <section id="tab-settings" class="tab-content hidden fade-in space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-900">הגדרות, ענן וגיבוי</h2>
+                    <button onclick="switchTab('home')" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl">חזרה לבית</button>
+                </div>
+
+                <!-- Category Budgets Form -->
+                <form onsubmit="saveCategoryBudgets(event)" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+                        <span>עריכת תקציב חודשי לפי קטגוריה</span>
+                    </h3>
+                    <div id="settings-budgets-inputs" class="space-y-2.5">
+                        <!-- Filled by JS -->
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl text-xs font-bold shadow-sm active:scale-[0.98] transition-all mt-2">שמור תקציבים</button>
+                </form>
+
+                <!-- Supabase Cloud Sync Config -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i>
+                        <span>סנכרון לענן (Supabase)</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">הזן את פרטי פרויקט ה-Supabase שלך כדי לגבות ולסנכרן את הנתונים בין מכשירים.</p>
+                    <input type="url" id="supa-url" placeholder="Supabase Project URL (https://...)" dir="ltr" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="password" id="supa-key" placeholder="Supabase Anon Public Key" dir="ltr" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button onclick="saveSupabaseConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-2xl text-xs font-bold active:scale-[0.98] transition-all">שמור הגדרות ענן</button>
+                </div>
+
+                <!-- Apple Pay Shortcuts Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="smartphone-nfc" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">אוטומציית Apple Pay</div>
+                            <div class="text-[11px] text-slate-500">מדריך הגדרה ב-iOS Shortcuts</div>
+                        </div>
+                    </div>
+                    <button onclick="openApplePayModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-bold shrink-0">פתח מדריך</button>
+                </div>
+
+                <!-- Install to iPhone Home Screen (PWA) Card -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 shadow-sm flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="download" class="w-5 h-5"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-sm font-bold text-emerald-950">התקנה כאפליקציה באייפון</div>
+                        <p class="text-[11px] text-emerald-800 leading-relaxed">
+                            1. פתח את הקישור ב-<b>Safari</b> ולחץ למטה על כפתור השיתוף (<b>Share</b>).<br>
+                            2. בחר ב-<b>Add to Home Screen (הוספה למסך הבית)</b> — ויווצר אייקון עצמאי בלי שורת דפדפן.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-slate-600"></i>
+                        <span>גיבוי ושחזור מקומי (JSON)</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportData()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>ייצוא גיבוי</span>
+                        </button>
+                        <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>ייבוא גיבוי</span>
+                            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                    <button onclick="resetDemoData()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 py-2.5 rounded-xl text-xs font-bold transition-colors">נקה הכול והתחל מחדש</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Fixed Bottom Navigation Bar with Center Floating '+' Button -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-2 pt-2 bottom-nav-safe flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-emerald-600">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">בית</span>
+            </button>
+            <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-slate-400">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">כספים</span>
+            </button>
+
+            <!-- Center Floating Quick Add Button -->
+            <button onclick="openTxModal()" class="w-14 h-14 -mt-7 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/30 flex items-center justify-center border-4 border-slate-50 active:scale-95 transition-transform">
+                <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+            </button>
+
+            <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-slate-400 relative">
+                <i data-lucide="refrigerator" class="w-5 h-5"></i>
+                <span id="badge-kitchen" class="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-rose-500 hidden"></span>
+                <span class="text-[10px] font-medium">מטבח</span>
+            </button>
+            <button onclick="switchTab('shopping')" data-tab="shopping" class="nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-slate-400 relative">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <span id="badge-shopping" class="absolute top-0 left-1.5 bg-emerald-600 text-white text-[9px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-bold hidden">0</span>
+                <span class="text-[10px] font-medium">קניות</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Quick Transaction Modal -->
+    <div id="modal-tx" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">הוספת תנועה מהירה</h3>
+                <button onclick="closeModal('modal-tx')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveTx(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="tx-btn-exp" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm">הוצאה</button>
+                    <button type="button" id="tx-btn-inc" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold text-slate-500">הכנסה</button>
+                </div>
+                <input type="hidden" id="tx-type" value="expense">
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 mb-1 block">סכום (₪)</label>
+                    <input type="number" id="tx-amount" step="0.01" min="0.1" required placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-2xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 mb-1 block">קטגוריה</label>
+                        <select id="tx-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 mb-1 block">תאריך</label>
+                        <input type="date" id="tx-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 mb-1 block">הערה (אופציונלי)</label>
+                    <input type="text" id="tx-note" placeholder="למשל: קפה, דלק, רמי לוי..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 text-white py-3.5 rounded-2xl font-bold text-sm shadow-md active:scale-[0.98] transition-all">שמור תנועה</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Recurring / Installment Modal -->
+    <div id="modal-recurring" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">הוצאה קבועה / תשלומים</h3>
+                <button onclick="closeModal('modal-recurring')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveRecurring(event)" class="space-y-3">
+                <input type="text" id="rec-title" required placeholder="שם (למשל: שכירות, ביטוח רכב, אייפון)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="rec-amount" required step="0.01" placeholder="סכום חודשי (₪)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select id="rec-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="חשבונות ושכירות">חשבונות ושכירות</option>
+                        <option value="רכב ודלק">רכב ודלק</option>
+                        <option value="לימודים">לימודים</option>
+                        <option value="בילויים ואוכל בחוץ">בילויים ואוכל בחוץ</option>
+                        <option value="שונות">שונות</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-[10px] text-slate-500">יום בחודש</label>
+                        <input type="number" id="rec-day" min="1" max="31" value="10" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-sm text-center">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500">תשלום נוכחי</label>
+                        <input type="number" id="rec-cur" min="1" value="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-sm text-center">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500">סה״כ (0=קבוע)</label>
+                        <input type="number" id="rec-total" min="0" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-sm text-center">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-sm mt-2">שמור הוצאה קבועה</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Kitchen Item Modal -->
+    <div id="modal-kitchen" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">הוספת מוצר למטבח</h3>
+                <button onclick="closeModal('modal-kitchen')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="saveKitchenItem(event)" class="space-y-3">
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 mb-1 block">שם המוצר</label>
+                    <input type="text" id="k-name" required placeholder="למשל: יוגורט, גבינה, שניצל..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">אזור במטבח</label>
+                        <select id="k-cat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="מקרר">מקרר</option>
+                            <option value="מקפיא">מקפיא</option>
+                            <option value="מזווה">מזווה</option>
+                            <option value="ירקות ופירות">ירקות ופירות</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">סטטוס מלאי</label>
+                        <select id="k-status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="יש">יש</option>
+                            <option value="נמוך">נמוך</option>
+                            <option value="נגמר">נגמר</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">כמות</label>
+                        <input type="number" id="k-qty" min="0" value="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">מחיר משוער (₪)</label>
+                        <input type="number" id="k-price" step="0.5" min="0" value="10" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-500 mb-1 block">תאריך תפוגה (אופציונלי)</label>
+                    <input type="date" id="k-exp" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-bold text-sm shadow-md active:scale-[0.98] transition-all mt-1">שמור מוצר במטבח</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Finish Shopping Modal (with Integrated Gemini Receipt Scanner) -->
+    <div id="modal-finish-shop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">סיום קניות ועדכון מלאי</h3>
+                    <p class="text-[11px] text-slate-500">צלם קבלה לחילוץ אוטומטי או הזן סכום ידנית</p>
+                </div>
+                <button onclick="closeModal('modal-finish-shop')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Integrated Receipt Upload / Camera Box -->
+            <label class="block border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-4 text-center cursor-pointer transition-colors">
+                <input type="file" id="finish-receipt-input" accept="image/*" capture="environment" onchange="handleFinishReceiptUpload(event)" class="hidden">
+                <div id="finish-receipt-preview-wrap" class="hidden mb-2">
+                    <img id="finish-receipt-preview-img" class="max-h-36 mx-auto rounded-xl shadow-sm object-contain" alt="תצוגה מקדימה של קבלה">
+                </div>
+                <div id="finish-receipt-idle" class="flex flex-col items-center gap-1.5">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-xs font-bold text-emerald-900">📸 צלם או העלה קבלה מהסופר</div>
+                    <div class="text-[10px] text-slate-500">Gemini AI יחלץ סכום, חנות, תאריך ופריטים</div>
+                </div>
+                <div id="finish-receipt-loading" class="hidden flex-col items-center gap-2 py-2">
+                    <div class="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+                    <div class="text-xs font-bold text-emerald-700">מנתח קבלה עם AI...</div>
+                </div>
+            </label>
+
+            <!-- Extracted Items Summary / Status Message -->
+            <div id="finish-receipt-status" class="hidden rounded-xl p-3 text-xs space-y-1.5"></div>
+
+            <form onsubmit="confirmFinishShop(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 mb-1 block">סכום סופי ששולם בקופה (₪)</label>
+                    <input type="number" id="finish-shop-total" step="0.01" min="0" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-2xl font-extrabold text-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">שם החנות / רשת</label>
+                        <input type="text" id="finish-shop-store" placeholder="למשל: רמי לוי / שופרסל" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold text-slate-500 mb-1 block">תאריך הקנייה</label>
+                        <input type="date" id="finish-shop-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <p class="text-[10px] text-slate-400 leading-relaxed">
+                    לחיצה על אישור תרשום את ההוצאה בקטגוריית <b>סופר ומזון</b>, תחזיר את הפריטים שנאספו לסטטוס <b>יש</b> במטבח ותנקה אותם מרשימת הקניות.
+                </p>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-bold text-xs shadow-md active:scale-[0.98] transition-all">אשר, רשום הוצאה ועדכן מלאי</button>
+                    <button type="button" onclick="closeModal('modal-finish-shop')" class="px-4 py-3.5 bg-slate-100 text-slate-700 rounded-2xl font-semibold text-xs">ביטול</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Scan (AI/OCR) Modal -->
+    <div id="modal-scan" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i>
+                    <span>סריקת קבלה (AI / OCR)</span>
+                </h3>
+                <button onclick="closeModal('modal-scan')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <label class="block border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center cursor-pointer hover:border-emerald-500 transition-colors bg-slate-50">
+                <input type="file" accept="image/*" capture="environment" onchange="previewReceipt(event)" class="hidden">
+                <div id="receipt-preview-wrap" class="hidden mb-2">
+                    <img id="receipt-preview-img" class="max-h-40 mx-auto rounded-xl shadow-sm" alt="תצוגה מקדימה של קבלה">
+                </div>
+                <i data-lucide="camera" class="w-8 h-8 text-slate-400 mx-auto mb-2" id="receipt-icon"></i>
+                <div class="text-sm font-bold text-slate-700" id="receipt-label">צלם קבלה או בחר מהגלריה</div>
+                <div class="text-[11px] text-slate-400 mt-1">מוכן לחיבור ל-Gemini Vision API</div>
+            </label>
+            <div id="receipt-ai-result" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-bold text-emerald-800">זוהה מקבלה (סימולציה מוכנה ל-OCR):</div>
+                <div class="flex justify-between text-xs text-slate-700">
+                    <span>סופר שופרסל / רמי לוי</span>
+                    <span class="font-bold">₪148.50</span>
+                </div>
+                <button onclick="applySimulatedReceipt()" class="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">העבר להזנת הוצאה</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apple Pay Shortcuts Guide Modal -->
+    <div id="modal-applepay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl fade-in space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="smartphone-nfc" class="w-5 h-5 text-slate-900"></i>
+                    <span>חיבור Apple Pay לאפליקציה</span>
+                </h3>
+                <button onclick="closeModal('modal-applepay')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">אפליקציית ווב לא יכולה לקרוא ישירות מ-Apple Pay, אבל באמצעות <b>קיצורי דרך (Shortcuts)</b> באייפון כל תשלום יישלח אוטומטית לענן (Supabase) או ייפתח ישר במסך ההזנה:</p>
+            <ol class="space-y-3 text-xs text-slate-700">
+                <li class="flex gap-2.5 bg-slate-50 p-3 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shrink-0">1</span>
+                    <div>פתח את אפליקציית <b>Shortcuts (קיצורי דרך)</b> באייפון ועבור ללשונית <b>Automation (אוטומציה)</b>.</div>
+                </li>
+                <li class="flex gap-2.5 bg-slate-50 p-3 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shrink-0">2</span>
+                    <div>לחץ על <b>+</b> ובחר בטריגר <b>Transaction (עסקה / Apple Pay)</b>. סמן <b>Run Immediately</b>.</div>
+                </li>
+                <li class="flex gap-2.5 bg-slate-50 p-3 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shrink-0">3</span>
+                    <div>הוסף פעולת <b>Get Contents of URL (POST)</b> אל כתובת ה-API של Supabase עם ה-JSON:
+                        <pre class="bg-slate-900 text-emerald-400 p-2 rounded-lg mt-1.5 text-[10px] text-left overflow-x-auto" dir="ltr">{"amount": [Amount], "note": "[Merchant]", "category": "שונות"}</pre>
+                    </div>
+                </li>
+            </ol>
+            <button onclick="closeModal('modal-applepay')" class="w-full bg-slate-900 text-white py-3 rounded-2xl text-sm font-bold">הבנתי, מעולה!</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= PWA MANIFEST (BLOB/JSON) =================
+        (function initPWAManifest() {
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Crect x='36' y='52' width='108' height='76' rx='18' fill='%2310b981'/%3E%3Ccircle cx='118' cy='90' r='11' fill='%230f172a'/%3E%3Cpath d='M56 76h40M56 104h28' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E";
+            const manifest = {
+                name: "הבית שלי - כספים ומטבח חכם",
+                short_name: "הבית שלי",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#0f172a",
+                theme_color: "#0f172a",
+                dir: "rtl",
+                lang: "he",
+                icons: [
+                    { src: iconSvg, sizes: "180x180", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            const link = document.createElement("link");
+            link.rel = "manifest";
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+
+        // ================= STATE & CONSTANTS =================
+        const STORAGE_KEY = 'home_pwa_iphone_clean_v1';
+
+        const EXPENSE_CATEGORIES = [
+            'סופר ומזון',
+            'רכב ודלק',
+            'חשבונות ושכירות',
+            'בילויים ואוכל בחוץ',
+            'לימודים',
+            'שונות'
+        ];
+
+        const DEFAULT_BUDGETS = {
+            'סופר ומזון': 0,
+            'רכב ודלק': 0,
+            'חשבונות ושכירות': 0,
+            'בילויים ואוכל בחוץ': 0,
+            'לימודים': 0,
+            'שונות': 0
+        };
+
+        // Pre-populated Israeli kitchen staples (STRICTLY NO POTATOES!)
+        function getDefaultKitchen() {
+            const addDays = (d) => {
+                const date = new Date();
+                date.setDate(date.getDate() + d);
+                return date.toISOString().split('T')[0];
+            };
+            return [
+                { id: 'k1', name: 'חלב', category: 'מקרר', qty: 1, status: 'נמוך', price: 7.5, exp: addDays(2) },
+                { id: 'k2', name: 'ביצים', category: 'מקרר', qty: 0, status: 'נגמר', price: 15, exp: '' },
+                { id: 'k3', name: 'לחם / פיתות', category: 'מזווה', qty: 1, status: 'יש', price: 10, exp: addDays(3) },
+                { id: 'k4', name: 'חזה עוף', category: 'מקפיא', qty: 1, status: 'יש', price: 38, exp: addDays(14) },
+                { id: 'k5', name: 'בשר טחון', category: 'מקפיא', qty: 1, status: 'יש', price: 42, exp: addDays(20) },
+                { id: 'k6', name: 'אורז', category: 'מזווה', qty: 1, status: 'יש', price: 12, exp: '' },
+                { id: 'k7', name: 'פסטה', category: 'מזווה', qty: 0, status: 'נגמר', price: 8, exp: '' },
+                { id: 'k8', name: 'שמן זית', category: 'מזווה', qty: 1, status: 'יש', price: 35, exp: '' },
+                { id: 'k9', name: 'עגבניות', category: 'ירקות ופירות', qty: 1, status: 'נמוך', price: 9, exp: addDays(1) },
+                { id: 'k10', name: 'מלפפונים', category: 'ירקות ופירות', qty: 2, status: 'יש', price: 7, exp: addDays(5) },
+                { id: 'k11', name: 'בצל', category: 'ירקות ופירות', qty: 1, status: 'יש', price: 6, exp: '' },
+                { id: 'k12', name: 'גבינה לבנה / קוטג׳', category: 'מקרר', qty: 1, status: 'יש', price: 7, exp: addDays(-1) },
+                { id: 'k13', name: 'גבינה צהובה', category: 'מקרר', qty: 1, status: 'יש', price: 18, exp: addDays(10) },
+                { id: 'k14', name: 'קפה', category: 'מזווה', qty: 1, status: 'יש', price: 24, exp: '' },
+                { id: 'k15', name: 'מים / שתייה', category: 'מזווה', qty: 1, status: 'יש', price: 16, exp: '' },
+                { id: 'k16', name: 'תבלינים', category: 'מזווה', qty: 1, status: 'יש', price: 15, exp: '' }
+            ];
+        }
+
+        function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+        function getCurrentMonthStr() { return new Date().toISOString().slice(0, 7); }
+        function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+        function getInitialState() {
+            return {
+                budgets: { ...DEFAULT_BUDGETS },
+                transactions: [],
+                recurring: [],
+                kitchen: [],
+                oneOffShopping: [],
+                checkedIds: [],
+                supabase: { url: '', key: '' }
+            };
+        }
+
+        function loadStapleKitchen() {
+            state.kitchen = getDefaultKitchen();
+            saveState();
+            renderKitchen();
+            showToast('מוצרי הבסיס נטענו למטבח!');
+        }
+
+        let state = {};
+        let currentTab = 'home';
+        let kitchenFilter = 'הכל';
+        let editingKitchenId = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                state = raw ? JSON.parse(raw) : getInitialState();
+            } catch (e) {
+                state = getInitialState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateBadges();
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center fade-in';
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 2200);
+        }
+
+        function getDaysUntil(dateStr) {
+            if (!dateStr) return null;
+            const today = new Date(getTodayStr());
+            const target = new Date(dateStr);
+            return Math.round((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        // ================= NAVIGATION =================
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            const titles = {
+                home: ['הבית שלי', 'מבט מהיר על היום-יום'],
+                finance: ['כספים ותקציבים', 'הכול לסל אחד'],
+                kitchen: ['מלאי מטבח', 'ניהול מוצרים לפני קניות'],
+                shopping: ['רשימת קניות', 'מסונכרנת עם המטבח'],
+                settings: ['הגדרות וגיבוי', 'תקציבים, ענן ו-Apple Pay']
+            };
+            document.getElementById('header-title').textContent = titles[tabId][0];
+            document.getElementById('header-subtitle').textContent = titles[tabId][1];
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-emerald-600 relative';
+                } else {
+                    btn.className = 'nav-btn flex flex-col items-center gap-1 p-1.5 min-w-[56px] text-slate-400 relative';
+                }
+            });
+
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBadges() {
+            const needed = state.kitchen.filter(i => i.status === 'נמוך' || i.status === 'נגמר').length;
+            const totalShop = needed + state.oneOffShopping.length;
+            const bShop = document.getElementById('badge-shopping');
+            bShop.textContent = totalShop;
+            bShop.classList.toggle('hidden', totalShop === 0);
+
+            const expiring = state.kitchen.some(i => {
+                const d = getDaysUntil(i.exp);
+                return d !== null && d <= 3 && i.status !== 'נגמר';
+            });
+            document.getElementById('badge-kitchen').classList.toggle('hidden', !expiring);
+        }
+
+        // ================= RENDER: HOME =================
+        function renderHome() {
+            const m = getCurrentMonthStr();
+            const monthName = new Date().toLocaleDateString('he-IL', { month: 'long' });
+            document.getElementById('home-month-label').textContent = monthName;
+
+            const monthTxs = state.transactions.filter(t => t.date.startsWith(m));
+            const inc = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+            const exp = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+            const totalBudget = Object.values(state.budgets).reduce((s, v) => s + Number(v), 0);
+            const remaining = totalBudget - exp;
+            const now = new Date();
+            const daysRemaining = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+            document.getElementById('home-daily-budget').textContent = totalBudget > 0
+                ? `₪${Math.max(0, remaining / daysRemaining).toLocaleString('he-IL', {maximumFractionDigits: 0})}`
+                : 'לא הוגדר תקציב';
+            const pct = totalBudget > 0 ? Math.min(100, Math.round((exp / totalBudget) * 100)) : 0;
+
+            const remEl = document.getElementById('home-remaining-budget');
+            remEl.textContent = `₪${remaining.toLocaleString('he-IL')}`;
+            remEl.className = `text-4xl font-extrabold tracking-tight my-1 ${remaining >= 0 ? 'text-white' : 'text-rose-400'}`;
+
+            document.getElementById('home-total-income').textContent = `₪${inc.toLocaleString('he-IL')}`;
+            document.getElementById('home-total-expenses').textContent = `₪${exp.toLocaleString('he-IL')}`;
+            document.getElementById('home-budget-pct').textContent = `${pct}%`;
+
+            const bar = document.getElementById('home-budget-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full rounded-full transition-all duration-500 ${pct >= 90 ? 'bg-rose-400' : (pct >= 75 ? 'bg-amber-400' : 'bg-emerald-400')}`;
+
+            // Expiring Kitchen Alert
+            const expiringItems = state.kitchen.filter(i => {
+                const d = getDaysUntil(i.exp);
+                return d !== null && d <= 3 && i.status !== 'נגמר';
+            }).sort((a, b) => getDaysUntil(a.exp) - getDaysUntil(b.exp));
+
+            const expCard = document.getElementById('home-expiring-card');
+            if (expiringItems.length === 0) {
+                expCard.innerHTML = `<div class="flex items-center gap-2 text-xs text-emerald-700"><i data-lucide="check-circle" class="w-4 h-4"></i><span>הכול טרי! אין מוצרים שפגים בקרוב במטבח.</span></div>`;
+            } else {
+                expCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900">מוצרים שפגים בקרוב (${expiringItems.length})</span>
+                        <button onclick="switchTab('kitchen')" class="text-[11px] font-semibold text-emerald-600">למטבח</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${expiringItems.map(i => {
+                            const d = getDaysUntil(i.exp);
+                            const badge = d <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800';
+                            const label = d < 0 ? 'פג תוקף!' : (d === 0 ? 'פג היום' : `עוד ${d} ימים`);
+                            return `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${badge}">${i.name} • ${label}</span>`;
+                        }).join('')}
+                    </div>`;
+            }
+
+            // Upcoming Recurring Alert
+            const unpaidRec = state.recurring.filter(r => !(r.paidMonths || []).includes(m));
+            const recCard = document.getElementById('home-recurring-card');
+            if (unpaidRec.length === 0) {
+                recCard.innerHTML = `<div class="flex items-center gap-2 text-xs text-emerald-700"><i data-lucide="check-circle" class="w-4 h-4"></i><span>כל ההוצאות הקבועות והתשלומים לחודש שולמו!</span></div>`;
+            } else {
+                recCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900">תשלומים קרובים החודש (${unpaidRec.length})</span>
+                        <button onclick="switchTab('finance')" class="text-[11px] font-semibold text-emerald-600">לכספים</button>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${unpaidRec.slice(0, 3).map(r => `
+                            <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl">
+                                <div>
+                                    <span class="font-bold text-slate-800">${r.title}</span>
+                                    ${r.total > 0 ? `<span class="text-[10px] text-indigo-600 font-semibold mr-1">(${r.cur}/${r.total})</span>` : ''}
+                                </div>
+                                <span class="font-bold text-slate-900">₪${r.amount}</span>
+                            </div>`).join('')}
+                    </div>`;
+            }
+
+            // Recent Txs
+            const recentEl = document.getElementById('home-recent-txs');
+            const recent = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+            if (recent.length === 0) {
+                recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">אין תנועות עדיין</p>`;
+            } else {
+                recentEl.innerHTML = recent.map(t => txRowHtml(t, false)).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function txRowHtml(t, allowDelete = true) {
+            const isInc = t.type === 'income';
+            const d = new Date(t.date).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
+            return `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                            <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-900 truncate">${t.note || t.category}</div>
+                            <div class="text-[10px] text-slate-400">${t.category} • ${d}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-extrabold ${isInc ? 'text-emerald-600' : 'text-slate-900'}">${isInc ? '+' : '-'}₪${Number(t.amount).toLocaleString('he-IL')}</span>
+                        ${allowDelete ? `<button onclick="deleteTx('${t.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                </div>`;
+        }
+
+        // ================= RENDER: FINANCE =================
+        function renderFinance() {
+            const m = document.getElementById('finance-month-filter').value || getCurrentMonthStr();
+            const catFilter = document.getElementById('finance-cat-filter').value;
+            const monthTxs = state.transactions.filter(t => t.date.startsWith(m));
+
+            // Category budgets
+            const catBox = document.getElementById('category-budgets-list');
+            catBox.innerHTML = EXPENSE_CATEGORIES.map(cat => {
+                const limit = Number(state.budgets[cat]) || 0;
+                const spent = monthTxs.filter(t => t.type === 'expense' && t.category === cat).reduce((s, t) => s + Number(t.amount), 0);
+                const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+                let barColor = 'bg-emerald-500';
+                if (pct >= 100) barColor = 'bg-rose-500';
+                else if (pct >= 80) barColor = 'bg-amber-500';
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-bold text-slate-700">${cat}</span>
+                            <span class="font-semibold text-slate-600">₪${spent.toLocaleString('he-IL')} / ₪${limit.toLocaleString('he-IL')}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            // Recurring list
+            const recList = document.getElementById('recurring-list');
+            if (state.recurring.length === 0) {
+                recList.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">אין הוצאות קבועות או תשלומים</p>`;
+            } else {
+                recList.innerHTML = state.recurring.map(r => {
+                    const isPaid = (r.paidMonths || []).includes(m);
+                    return `
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-900 truncate">${r.title}</div>
+                                <div class="text-[10px] text-slate-500">
+                                    יום ${r.day} לחודש • ${r.category}
+                                    ${r.total > 0 ? `<span class="text-indigo-600 font-bold"> • תשלום ${r.cur} מתוך ${r.total}</span>` : ' • קבוע'}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-extrabold text-slate-900">₪${r.amount}</span>
+                                <button onclick="markRecurringPaid('${r.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-900 text-white'}">
+                                    ${isPaid ? 'שולם ✓' : 'סמן כשולם'}
+                                </button>
+                                <button onclick="deleteRecurring('${r.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            // Transaction history
+            const txList = document.getElementById('finance-tx-list');
+            const filtered = monthTxs
+                .filter(t => catFilter === 'הכל' || t.category === catFilter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (filtered.length === 0) {
+                txList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">לא נמצאו תנועות</p>`;
+            } else {
+                txList.innerHTML = filtered.map(t => txRowHtml(t, true)).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function markRecurringPaid(id) {
+            const m = document.getElementById('finance-month-filter').value || getCurrentMonthStr();
+            const r = state.recurring.find(x => x.id === id);
+            if (!r) return;
+            if (!r.paidMonths) r.paidMonths = [];
+            if (r.paidMonths.includes(m)) return showToast('כבר סומן כשולם לחודש זה');
+
+            r.paidMonths.push(m);
+            state.transactions.push({
+                id: genId(),
+                type: 'expense',
+                amount: Number(r.amount),
+                category: r.category,
+                date: getTodayStr(),
+                note: r.total > 0 ? `${r.title} (${r.cur}/${r.total})` : `${r.title} (קבוע)`
+            });
+            if (r.total > 0 && r.cur < r.total) r.cur += 1;
+            saveState();
+            renderFinance();
+            showToast('התשלום נרשם בהוצאות!');
+        }
+
+        function deleteRecurring(id) {
+            state.recurring = state.recurring.filter(r => r.id !== id);
+            saveState();
+            renderFinance();
+        }
+
+        function openRecurringModal() {
+            document.getElementById('rec-title').value = '';
+            document.getElementById('rec-amount').value = '';
+            openModal('modal-recurring');
+        }
+
+        function saveRecurring(e) {
+            e.preventDefault();
+            state.recurring.push({
+                id: genId(),
+                title: document.getElementById('rec-title').value.trim(),
+                amount: parseFloat(document.getElementById('rec-amount').value),
+                category: document.getElementById('rec-cat').value,
+                day: parseInt(document.getElementById('rec-day').value) || 10,
+                cur: parseInt(document.getElementById('rec-cur').value) || 1,
+                total: parseInt(document.getElementById('rec-total').value) || 0,
+                paidMonths: []
+            });
+            saveState();
+            closeModal('modal-recurring');
+            renderFinance();
+            showToast('הוצאה קבועה נוספה!');
+        }
+
+        // ================= RENDER: KITCHEN =================
+        function setKitchenFilter(cat) {
+            kitchenFilter = cat;
+            document.querySelectorAll('.k-chip').forEach(c => {
+                c.className = c.dataset.cat === cat
+                    ? 'k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white'
+                    : 'k-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600';
+            });
+            renderKitchen();
+        }
+
+        function renderKitchen() {
+            const q = document.getElementById('kitchen-search').value.trim().toLowerCase();
+            const statusRank = { 'נגמר': 0, 'נמוך': 1, 'יש': 2 };
+
+            const list = state.kitchen
+                .filter(i => (kitchenFilter === 'הכל' || i.category === kitchenFilter) && i.name.toLowerCase().includes(q))
+                .sort((a, b) => {
+                    // 1. Items with expiration date come before items without one; sort earliest/closest first
+                    const hasExpA = Boolean(a.exp);
+                    const hasExpB = Boolean(b.exp);
+                    if (hasExpA && !hasExpB) return -1;
+                    if (!hasExpA && hasExpB) return 1;
+                    if (hasExpA && hasExpB) {
+                        const dateDiff = new Date(a.exp) - new Date(b.exp);
+                        if (dateDiff !== 0) return dateDiff;
+                    }
+
+                    // 2. Same or no expiration date: sort by status (נגמר -> נמוך -> יש)
+                    const statusDiff = (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9);
+                    if (statusDiff !== 0) return statusDiff;
+
+                    // 3. Then by numeric quantity ascending (smallest quantity first)
+                    return (Number(a.qty) || 0) - (Number(b.qty) || 0);
+                });
+
+            const container = document.getElementById('kitchen-list');
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3">
+                        <p class="text-xs text-slate-500">המטבח ריק כרגע. תוכל להוסיף מוצרים ידנית או לטעון רשימת בסיס מוכנה.</p>
+                        <button onclick="loadStapleKitchen()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition-transform">
+                            טען מוצרי בסיס למטבח
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                let statusClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (item.status === 'נמוך') statusClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                if (item.status === 'נגמר') statusClass = 'bg-rose-50 text-rose-700 border-rose-200';
+
+                let expBadge = '';
+                if (item.exp && item.status !== 'נגמר') {
+                    const days = getDaysUntil(item.exp);
+                    if (days <= 0) expBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${days < 0 ? 'פג תוקף' : 'פג היום'}</span>`;
+                    else if (days <= 3) expBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">עוד ${days} ימים</span>`;
+                    else expBadge = `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">תקין (${days} י׳)</span>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-bold text-slate-900">${item.name}</span>
+                                ${expBadge}
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${item.category} • כמות: ${item.qty} • כ-₪${item.price}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="changeKitchenQty('${item.id}', -1)" aria-label="הפחת כמות" class="w-9 h-9 rounded-xl bg-slate-100 text-lg font-bold">−</button>
+                            <span class="font-bold text-sm min-w-5 text-center">${item.qty}</span>
+                            <button onclick="changeKitchenQty('${item.id}', 1)" aria-label="הוסף כמות" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 text-lg font-bold">+</button>
+                            <button onclick="editKitchenItem('${item.id}')" aria-label="עריכת מוצר" class="p-2 rounded-xl bg-slate-100 text-slate-700"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="cycleKitchenStatus('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${statusClass} active:scale-95 transition-transform">
+                                ${item.status}
+                            </button>
+                            <button onclick="deleteKitchenItem('${item.id}')" class="p-1.5 text-slate-300 hover:text-rose-500">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function changeKitchenQty(id, delta) {
+            const item = state.kitchen.find(i => i.id === id);
+            if (!item) return;
+            item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
+            item.status = item.qty === 0 ? 'נגמר' : (item.status === 'נגמר' ? 'יש' : item.status);
+            saveState(); renderKitchen();
+        }
+        function editKitchenItem(id) {
+            const item = state.kitchen.find(i => i.id === id);
+            if (!item) return;
+            editingKitchenId = id;
+            document.getElementById('k-name').value = item.name;
+            document.getElementById('k-cat').value = item.category;
+            document.getElementById('k-status').value = item.status;
+            document.getElementById('k-qty').value = item.qty;
+            document.getElementById('k-price').value = item.price;
+            document.getElementById('k-exp').value = item.exp || '';
+            openModal('modal-kitchen');
+        }
+        function cycleKitchenStatus(id) {
+            const item = state.kitchen.find(i => i.id === id);
+            if (!item) return;
+            const order = ['יש', 'נמוך', 'נגמר'];
+            item.status = order[(order.indexOf(item.status) + 1) % order.length];
+            item.qty = item.status === 'נגמר' ? 0 : Math.max(1, Number(item.qty) || 0);
+            saveState();
+            renderKitchen();
+            if (item.status !== 'יש') showToast(`"${item.name}" נוסף לרשימת הקניות`);
+        }
+
+        function openKitchenModal() {
+            editingKitchenId = null;
+            document.getElementById('k-name').value = '';
+            document.getElementById('k-qty').value = 1;
+            document.getElementById('k-status').value = 'יש';
+            document.getElementById('k-exp').value = '';
+            openModal('modal-kitchen');
+        }
+
+        function saveKitchenItem(e) {
+            e.preventDefault();
+            const existing = editingKitchenId ? state.kitchen.find(i => i.id === editingKitchenId) : null;
+            const updated = {
+                id: existing ? existing.id : 'k_' + genId(),
+                name: document.getElementById('k-name').value.trim(),
+                category: document.getElementById('k-cat').value,
+                status: document.getElementById('k-status').value,
+                qty: Math.max(0, parseInt(document.getElementById('k-qty').value, 10) || 0),
+                price: parseFloat(document.getElementById('k-price').value) || 0,
+                exp: document.getElementById('k-exp').value
+            };
+            if (updated.qty === 0) updated.status = 'נגמר';
+            if (existing) Object.assign(existing, updated);
+            else state.kitchen.unshift(updated);
+            editingKitchenId = null;
+            saveState();
+            closeModal('modal-kitchen');
+            renderKitchen();
+            showToast('המוצר נוסף למטבח!');
+        }
+
+        function deleteKitchenItem(id) {
+            if (!confirm('למחוק את המוצר מהמלאי?')) return;
+            state.kitchen = state.kitchen.filter(i => i.id !== id);
+            saveState();
+            renderKitchen();
+        }
+
+        // ================= RENDER: SHOPPING =================
+        function getShopItems() {
+            const fromKitchen = state.kitchen
+                .filter(i => i.status === 'נמוך' || i.status === 'נגמר')
+                .map(i => ({ id: i.id, name: i.name, price: Number(i.price) || 0, src: 'kitchen', sub: `${i.category} • ${i.status}` }));
+            const oneOffs = state.oneOffShopping.map(o => ({ id: o.id, name: o.name, price: Number(o.price) || 0, src: 'oneoff', sub: 'חד פעמי' }));
+            return [...fromKitchen, ...oneOffs];
+        }
+
+        function renderShopping() {
+            const items = getShopItems();
+            const est = items.reduce((s, i) => s + i.price, 0);
+            const checkedCount = items.filter(i => state.checkedIds.includes(i.id)).length;
+
+            document.getElementById('shopping-est-total').textContent = `₪${est.toLocaleString('he-IL')}`;
+            document.getElementById('shopping-count').textContent = items.length;
+            document.getElementById('shopping-checked-count').textContent = `${checkedCount} נאספו`;
+
+            const btn = document.getElementById('btn-finish-shopping');
+            const btnScan = document.getElementById('btn-finish-shopping-scan');
+            btn.disabled = items.length === 0;
+            btn.classList.toggle('opacity-50', items.length === 0);
+            if (btnScan) {
+                btnScan.disabled = items.length === 0;
+                btnScan.classList.toggle('opacity-50', items.length === 0);
+            }
+
+            const box = document.getElementById('shopping-list');
+            if (items.length === 0) {
+                box.innerHTML = `<div class="p-10 text-center text-xs text-slate-400">הרשימה ריקה! הכול יש במטבח.</div>`;
+                return;
+            }
+            box.innerHTML = items.map(i => {
+                const chk = state.checkedIds.includes(i.id);
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-3 flex-1 cursor-pointer">
+                            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleShopCheck('${i.id}')" class="w-5 h-5 rounded-md accent-emerald-600">
+                            <div class="${chk ? 'line-through text-slate-400' : 'text-slate-900'}">
+                                <div class="text-sm font-bold">${i.name}</div>
+                                <div class="text-[10px] text-slate-400">${i.sub}</div>
+                            </div>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700">₪${i.price}</span>
+                            ${i.src === 'oneoff' ? `<button onclick="deleteOneOff('${i.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addOneOffItem(e) {
+            e.preventDefault();
+            const n = document.getElementById('oneoff-name');
+            const p = document.getElementById('oneoff-price');
+            state.oneOffShopping.push({ id: 'o_' + genId(), name: n.value.trim(), price: parseFloat(p.value) || 0 });
+            n.value = ''; p.value = '';
+            saveState();
+            renderShopping();
+        }
+
+        function deleteOneOff(id) {
+            state.oneOffShopping = state.oneOffShopping.filter(o => o.id !== id);
+            state.checkedIds = state.checkedIds.filter(c => c !== id);
+            saveState();
+            renderShopping();
+        }
+
+        function toggleShopCheck(id) {
+            state.checkedIds = state.checkedIds.includes(id) ? state.checkedIds.filter(c => c !== id) : [...state.checkedIds, id];
+            saveState();
+            renderShopping();
+        }
+
+        function openFinishShoppingModal() {
+            const est = getShopItems().reduce((s, i) => s + i.price, 0);
+            document.getElementById('finish-shop-total').value = est.toFixed(2);
+            document.getElementById('finish-shop-store').value = '';
+            document.getElementById('finish-shop-date').value = getTodayStr();
+            document.getElementById('finish-receipt-input').value = '';
+            document.getElementById('finish-receipt-preview-wrap').classList.add('hidden');
+            document.getElementById('finish-receipt-idle').classList.remove('hidden');
+            document.getElementById('finish-receipt-loading').classList.add('hidden');
+            document.getElementById('finish-receipt-loading').classList.remove('flex');
+            const statusEl = document.getElementById('finish-receipt-status');
+            statusEl.classList.add('hidden');
+            statusEl.innerHTML = '';
+            openModal('modal-finish-shop');
+        }
+
+        function openFinishShoppingWithScan() {
+            openFinishShoppingModal();
+            setTimeout(() => {
+                document.getElementById('finish-receipt-input').click();
+            }, 150);
+        }
+
+        async function handleFinishReceiptUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('finish-receipt-status');
+            const idleEl = document.getElementById('finish-receipt-idle');
+            const loadingEl = document.getElementById('finish-receipt-loading');
+            const previewWrap = document.getElementById('finish-receipt-preview-wrap');
+            const previewImg = document.getElementById('finish-receipt-preview-img');
+
+            statusEl.classList.add('hidden');
+            idleEl.classList.add('hidden');
+            loadingEl.classList.remove('hidden');
+            loadingEl.classList.add('flex');
+
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                const dataUrl = ev.target.result;
+                previewImg.src = dataUrl;
+                previewWrap.classList.remove('hidden');
+
+                const base64Data = dataUrl.split(',')[1];
+                const mimeType = file.type || 'image/jpeg';
+
+                try {
+                    const extracted = await analyzeReceiptWithGemini(base64Data, mimeType);
+                    if (extracted.total !== null && !isNaN(extracted.total)) {
+                        document.getElementById('finish-shop-total').value = Number(extracted.total).toFixed(2);
+                    }
+                    if (extracted.store) {
+                        document.getElementById('finish-shop-store').value = extracted.store;
+                    }
+                    if (extracted.date && /^\d{4}-\d{2}-\d{2}$/.test(extracted.date)) {
+                        document.getElementById('finish-shop-date').value = extracted.date;
+                    }
+
+                    const itemsHtml = Array.isArray(extracted.items) && extracted.items.length > 0
+                        ? `<div class="text-[11px] text-slate-600 pt-1"><b>פריטים שזוהו:</b> ${extracted.items.slice(0, 8).join(', ')}${extracted.items.length > 8 ? ` ועוד ${extracted.items.length - 8}...` : ''}</div>`
+                        : '';
+
+                    statusEl.className = 'rounded-xl p-3 text-xs space-y-1 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                    statusEl.innerHTML = `<div class="font-bold">✓ הקבלה נסרקה בהצלחה! בדוק את הסכום ואשר למטה.</div>${itemsHtml}`;
+                    statusEl.classList.remove('hidden');
+                    showToast('הקבלה נסרקה בהצלחה!');
+                } catch (err) {
+                    statusEl.className = 'rounded-xl p-3 text-xs space-y-1 bg-amber-50 border border-amber-200 text-amber-800';
+                    statusEl.innerHTML = `<div class="font-bold">לא הצלחנו לפענח אוטומטית את הקבלה.</div><div class="text-[11px]">אפשר להזין/לתקן את הסכום ושם החנות ידנית למטה ולהמשיך כרגיל.</div>`;
+                    statusEl.classList.remove('hidden');
+                } finally {
+                    loadingEl.classList.add('hidden');
+                    loadingEl.classList.remove('flex');
+                    lucide.createIcons();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyzeReceiptWithGemini(base64Data, mimeType) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        { text: 'נתח את תמונת הקבלה הזו (ייתכן בעברית) וחלץ את הסכום הסופי לתשלום (total כמספר), שם החנות או הרשת (store), תאריך בפורמט YYYY-MM-DD (date), ורשימת שמות מוצרים עיקריים שזוהו (items).' },
+                        { inlineData: { mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            total: { type: 'NUMBER' },
+                            store: { type: 'STRING' },
+                            date: { type: 'STRING' },
+                            items: { type: 'ARRAY', items: { type: 'STRING' } }
+                        }
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i <= delays.length; i++) {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response');
+                    return JSON.parse(text);
+                }
+                if (i < delays.length) {
+                    await new Promise(r => setTimeout(r, delays[i]));
+                }
+            }
+            throw new Error('Failed to analyze receipt');
+        }
+
+        function confirmFinishShop(e) {
+            e.preventDefault();
+            const paid = parseFloat(document.getElementById('finish-shop-total').value) || 0;
+            const store = document.getElementById('finish-shop-store').value.trim();
+            const date = document.getElementById('finish-shop-date').value || getTodayStr();
+            if (paid > 0) {
+                state.transactions.push({
+                    id: genId(),
+                    type: 'expense',
+                    amount: paid,
+                    category: 'סופר ומזון',
+                    date: date,
+                    note: store ? `קניות בסופר - ${store}` : 'קניות בסופר (רשימה מסונכרנת)'
+                });
+            }
+            const needed = state.kitchen.filter(i => i.status === 'נמוך' || i.status === 'נגמר');
+            const anyChecked = state.checkedIds.length > 0;
+            needed.forEach(i => {
+                if (!anyChecked || state.checkedIds.includes(i.id)) {
+                    i.status = 'יש';
+                    if (i.qty === 0) i.qty = 1;
+                }
+            });
+            state.oneOffShopping = anyChecked ? state.oneOffShopping.filter(o => !state.checkedIds.includes(o.id)) : [];
+            state.checkedIds = [];
+            saveState();
+            closeModal('modal-finish-shop');
+            switchTab('home');
+            showToast('הקנייה נרשמה והמלאי עודכן!');
+        }
+
+        // ================= SETTINGS & BACKUP =================
+        function renderSettings() {
+            const wrap = document.getElementById('settings-budgets-inputs');
+            wrap.innerHTML = EXPENSE_CATEGORIES.map(cat => `
+                <div class="flex items-center justify-between gap-3">
+                    <label class="text-xs font-semibold text-slate-700">${cat}</label>
+                    <input type="number" data-budget-cat="${cat}" value="${state.budgets[cat] || 0}" class="w-28 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-bold text-left" dir="ltr">
+                </div>`).join('');
+            document.getElementById('supa-url').value = state.supabase?.url || '';
+            document.getElementById('supa-key').value = state.supabase?.key || '';
+        }
+
+        function saveCategoryBudgets(e) {
+            e.preventDefault();
+            document.querySelectorAll('[data-budget-cat]').forEach(inp => {
+                state.budgets[inp.dataset.budgetCat] = parseFloat(inp.value) || 0;
+            });
+            saveState();
+            showToast('התקציבים עודכנו בהצלחה!');
+        }
+
+        function saveSupabaseConfig() {
+            state.supabase = {
+                url: document.getElementById('supa-url').value.trim(),
+                key: document.getElementById('supa-key').value.trim()
+            };
+            saveState();
+            showToast('הגדרות Supabase נשמרו!');
+        }
+
+        function exportData() {
+            const url = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `my-home-backup-${getTodayStr()}.json`;
+            a.click();
+            showToast('קובץ הגיבוי הורד!');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed.transactions && parsed.kitchen) {
+                        state = parsed;
+                        saveState();
+                        renderAll();
+                        showToast('הגיבוי שוחזר בהצלחה!');
+                    }
+                } catch {
+                    showToast('שגיאה בקובץ הגיבוי');
+                }
+            };
+            r.readAsText(file);
+            e.target.value = '';
+        }
+
+        function resetDemoData() {
+            state = getInitialState();
+            saveState();
+            renderAll();
+            showToast('כל הנתונים נוקו — מוכן להתחלה חדשה!');
+        }
+
+        // ================= MODALS & QUICK TX =================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function openTxModal(prefill = null) {
+            document.getElementById('tx-date').value = getTodayStr();
+            document.getElementById('tx-amount').value = prefill?.amount || '';
+            document.getElementById('tx-note').value = prefill?.note || '';
+            setTxType('expense');
+            if (prefill?.category) document.getElementById('tx-cat').value = prefill.category;
+            openModal('modal-tx');
+        }
+
+        function setTxType(type) {
+            document.getElementById('tx-type').value = type;
+            const be = document.getElementById('tx-btn-exp');
+            const bi = document.getElementById('tx-btn-inc');
+            const sel = document.getElementById('tx-cat');
+            if (type === 'expense') {
+                be.className = 'py-2 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm';
+                bi.className = 'py-2 rounded-lg text-xs font-bold text-slate-500';
+                sel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            } else {
+                bi.className = 'py-2 rounded-lg text-xs font-bold bg-white text-emerald-600 shadow-sm';
+                be.className = 'py-2 rounded-lg text-xs font-bold text-slate-500';
+                sel.innerHTML = `<option value="הכנסה">הכנסה</option>`;
+            }
+        }
+
+        function saveTx(e) {
+            e.preventDefault();
+            state.transactions.push({
+                id: genId(),
+                type: document.getElementById('tx-type').value,
+                amount: parseFloat(document.getElementById('tx-amount').value),
+                category: document.getElementById('tx-cat').value,
+                date: document.getElementById('tx-date').value,
+                note: document.getElementById('tx-note').value.trim()
+            });
+            saveState();
+            closeModal('modal-tx');
+            renderAll();
+            showToast('התנועה נשמרה!');
+        }
+
+        function deleteTx(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+            showToast('התנועה נמחקה');
+        }
+
+        // Receipt Scan & Apple Pay
+        function openScanModal() {
+            document.getElementById('receipt-preview-wrap').classList.add('hidden');
+            document.getElementById('receipt-ai-result').classList.add('hidden');
+            document.getElementById('receipt-icon').classList.remove('hidden');
+            document.getElementById('receipt-label').textContent = 'צלם קבלה או בחר מהגלריה';
+            openModal('modal-scan');
+        }
+
+        function previewReceipt(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('receipt-preview-img').src = ev.target.result;
+                document.getElementById('receipt-preview-wrap').classList.remove('hidden');
+                document.getElementById('receipt-icon').classList.add('hidden');
+                document.getElementById('receipt-label').textContent = 'תמונה נקלטה! מוכנה לזיהוי';
+                document.getElementById('receipt-ai-result').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applySimulatedReceipt() {
+            closeModal('modal-scan');
+            openTxModal({ amount: 148.5, note: 'קנייה מקבלה סרוקה', category: 'סופר ומזון' });
+        }
+
+        function openApplePayModal() {
+            openModal('modal-applepay');
+        }
+
+        function renderAll() {
+            updateBadges();
+            if (currentTab === 'home') renderHome();
+            if (currentTab === 'finance') renderFinance();
+            if (currentTab === 'kitchen') renderKitchen();
+            if (currentTab === 'shopping') renderShopping();
+            if (currentTab === 'settings') renderSettings();
+        }
+
+        window.onload = function() {
+            loadState();
+            document.getElementById('finance-month-filter').value = getCurrentMonthStr();
+            switchTab('home');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
